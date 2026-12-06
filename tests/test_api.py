@@ -28,6 +28,7 @@ import http.cookiejar
 import io
 import json
 import os
+import secrets
 import shutil
 import socket
 import subprocess
@@ -100,8 +101,12 @@ if not HAS_OPENPYXL:
 
 SERVER_PYTHON = find_python_with_openpyxl() or sys.executable
 
+# 测试自己指定管理员口令，不依赖代码里硬编码的默认值。
+TEST_ADMIN_PASSWORD = "Test@" + secrets.token_hex(6)
+TEST_STAFF_PASSWORD = "Test@" + secrets.token_hex(6)
+
 SEED_ACCOUNTS = {
-    "admin": "Admin@123",
+    "admin": TEST_ADMIN_PASSWORD,
     "sales1": "Staff@123",
     "sales2": "Staff@123",
     "sales3": "Staff@123",
@@ -201,6 +206,9 @@ class BackendAcceptanceTest(unittest.TestCase):
                 "CRM_PORT": str(cls.port),
                 "CRM_HTTP_LOG": "0",
                 "PYTHONUNBUFFERED": "1",
+                # 演示库 + 测试自带的管理员口令，与仓库里的默认值完全解耦。
+                "CRM_SEED_DEMO": "1",
+                "CRM_ADMIN_PASSWORD": TEST_ADMIN_PASSWORD,
             }
         )
         cls.log_handle = open(cls.server_log_path, "ab")
@@ -341,7 +349,7 @@ class BackendAcceptanceTest(unittest.TestCase):
     # ==================================================================
     def test_01_login_and_auth(self):
         for username, password, role in (
-            ("admin", "Admin@123", "admin"),
+            ("admin", TEST_ADMIN_PASSWORD, "admin"),
             ("sales1", "Staff@123", "staff"),
         ):
             client, status, data, headers = self.login(username, password)
@@ -1621,14 +1629,14 @@ class BackendAcceptanceTest(unittest.TestCase):
         status, _, _ = anon.request("GET", "/api/imports")
         self.assertEqual(status, 401, "未登录导入记录应 401")
 
-        # 演示环境观察项：前端内置演示账号密码（不构成本项“数据库密码/密钥”失败，
-        # 由 QA_REPORT 记录为生产环境风险）。这里显式记录以便报告引用。
-        demo_credentials = [p for p in ("Admin@123", "Staff@123") if p in content]
-        if demo_credentials:
-            print(
-                "\n[观察项] static/ 中内置演示账号密码用于快捷登录：%s（生产环境应移除）"
-                % ", ".join(demo_credentials)
-            )
+        # 前端不应内置任何登录口令：账号密码只允许出现在后端环境变量里。
+        # 前端只应通过 /api/config 读取演示账号，不得把任何口令写进静态文件。
+        # 后端进程的 cwd 是 ROOT 时才加过 sys.path，这里显式补一次。
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from server.config import DEMO_ADMIN_PASSWORD, DEMO_STAFF_PASSWORD
+        for word in (TEST_ADMIN_PASSWORD, DEMO_ADMIN_PASSWORD, DEMO_STAFF_PASSWORD):
+            self.assertNotIn(word, content, "前端静态文件不应内置登录口令: %s" % word)
 
     # ==================================================================
     # 17. 回归：管理员名下客户/跟进必须进入报表汇总（D1 修复验证）

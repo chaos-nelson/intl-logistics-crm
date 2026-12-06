@@ -280,13 +280,19 @@ def public_config(ctx):
     The password actually stored in the database is verified first, so a
     migrated demo database keeps showing a credential that really works.
     """
-    from ..config import ADMIN_PASSWORD, ADMIN_USERNAME, SEED_DEMO
+    from ..config import (
+        ADMIN_PASSWORD,
+        ADMIN_USERNAME,
+        DEMO_ADMIN_PASSWORD,
+        DEMO_STAFF_PASSWORD,
+        SEED_DEMO,
+    )
 
     accounts = []
     if SEED_DEMO:
         # 含旧版三角色模型的口令：升级库的账号类型会迁移，但登录密码保持原样，
         # 因此这里以「数据库中真实校验通过」为准，避免登录页提示不可用的密码。
-        candidates = ["Admin@123", "Staff@123", "Sales@123", "Manager@123"]
+        candidates = [DEMO_ADMIN_PASSWORD, DEMO_STAFF_PASSWORD, "Sales@123", "Manager@123"]
 
         def demo_password(row, preferred):
             if not row:
@@ -316,7 +322,7 @@ def public_config(ctx):
                 {
                     "role": "业务账户",
                     "username": staff_row["username"],
-                    "password": demo_password(staff_row, "Staff@123"),
+                    "password": demo_password(staff_row, DEMO_STAFF_PASSWORD),
                     "scope": "仅本人负责客户",
                 }
             )

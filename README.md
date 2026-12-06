@@ -53,6 +53,12 @@ python3 app.py --host 127.0.0.1 --port 8000
 | 业务账户（美东二组） | `sales3` / `sales4` | `Staff@123` | 本人负责客户 |
 | 停用业务账户示例 | `sales_old` | —（已停用） | 用于演示离职客户回收 |
 
+> 上面是**演示库**（`CRM_SEED_DEMO=1`，默认）的账号。管理员口令可用 `CRM_ADMIN_PASSWORD` 覆盖，
+> 业务账户口令可用 `CRM_DEMO_STAFF_PASSWORD` 覆盖。登录页会按数据库里**真实校验通过**的口令展示，不会提示错密码。
+>
+> **生产库**（`CRM_SEED_DEMO=0`）不写入任何演示账号：只创建一个管理员，不设 `CRM_ADMIN_PASSWORD` 时
+> 会随机生成一次性口令并**只在启动日志打印一次**。详见 [docs/DEPLOY_CLOUDBASE.md](docs/DEPLOY_CLOUDBASE.md)。
+
 > 团队（美西销售一组 / 美东销售二组）只作为组织归属与统计分组存在，**不产生任何跨账号的数据查看权限**；团队组长为展示字段，由管理员从该团队的启用业务账户中指定。
 >
 > 以上演示账号只在 `CRM_SEED_DEMO=1` 且数据库为空时生成；生产库（`CRM_SEED_DEMO=0`）**只有 1 个管理员，没有任何演示数据**。
@@ -87,15 +93,19 @@ bash scripts/make_deploy_bundle.sh   # 生成 dist/crm-cloudbase.zip，直接上
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `CRM_HOST` | `127.0.0.1` | 监听地址；局域网访问可设 `0.0.0.0` |
-| `CRM_PORT` | `8000` | 端口 |
+| `CRM_HOST` | 有 `PORT` 时为 `0.0.0.0`，否则 `127.0.0.1` | 监听地址；反向代理后面必须是 `0.0.0.0` |
+| `CRM_PORT` | `8000` | 端口（平台注入的 `PORT` 作兜底） |
 | `CRM_DATA_DIR` | `./data` | 数据目录 |
 | `CRM_DB_PATH` | `./data/crm.db` | 可直接指定数据库文件 |
-| `CRM_SEED_DEMO` | `1` | `0` 表示生产干净初始化 |
-| `CRM_ADMIN_USERNAME` / `CRM_ADMIN_PASSWORD` / `CRM_ADMIN_NAME` | `admin` / `Admin@123` / `系统管理员` | 首次初始化管理员 |
+| `CRM_SEED_DEMO` | `1` | `0` 表示生产干净初始化（只建一个管理员） |
+| `CRM_ADMIN_USERNAME` / `CRM_ADMIN_PASSWORD` / `CRM_ADMIN_NAME` | `admin` / 见下 / `系统管理员` | 首次初始化管理员 |
+| `CRM_DEMO_STAFF_PASSWORD` | 内置演示口令 | 仅演示库生效，业务账户共用 |
 | `CRM_SESSION_DAYS` | `7` | 登录有效期（天） |
 | `CRM_SECURE_COOKIE` | `0` | HTTPS 部署时设为 `1`，登录 Cookie 增加 Secure 标记 |
 | `CRM_HTTP_LOG` | `0` | 设为 `1` 输出 HTTP 访问日志 |
+
+> `CRM_ADMIN_PASSWORD` 不设时：演示库用内置演示口令；生产库（`CRM_SEED_DEMO=0`）随机生成一次性口令，只在启动日志打印一次。
+> 仓库里不含任何默认生产口令。`CRM_ADMIN_PASSWORD` / `CRM_DEMO_STAFF_PASSWORD` 只在首次初始化时生效。
 
 > 登录 Cookie 默认启用 HttpOnly + SameSite=Lax；HTTPS 生产部署时设置 `CRM_SECURE_COOKIE=1`，并在反向代理层强制 HTTPS。
 
@@ -302,7 +312,7 @@ CRM/
 python3 tests/test_api.py -v
 
 # 浏览器端 UI 冒烟（需本机 Chrome；服务已在 8000 端口运行）
-node scripts/capture.mjs --user admin --pass 'Admin@123'
+node scripts/capture.mjs --user admin --pass '<演示库管理员口令>'
 node scripts/ui_test.mjs
 node scripts/import_test.mjs /path/to/import.xlsx
 ```

@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 from . import api  # noqa: F401  (imports register API routes)
 from .config import (
     ADMIN_PASSWORD,
+    ADMIN_PASSWORD_IS_GENERATED,
     ADMIN_USERNAME,
     APP_NAME,
     APP_VERSION,
@@ -308,6 +309,12 @@ def run(host: str = HOST, port: int = PORT, reset: bool = False):
     print(f"  服务已启动: http://{host}:{port}")
     if SEED_DEMO:
         print(f"  演示管理员: {ADMIN_USERNAME} / {ADMIN_PASSWORD}")
+    elif ADMIN_PASSWORD_IS_GENERATED:
+        print("  " + "=" * 56)
+        print("  首次启动，已为管理员生成一次性口令（只显示这一次）：")
+        print(f"    {ADMIN_USERNAME} / {ADMIN_PASSWORD}")
+        print("  登录后请立刻修改密码；下次启动请用 CRM_ADMIN_PASSWORD 指定。")
+        print("  " + "=" * 56)
     print("  按 Ctrl+C 停止服务\n")
     try:
         server.serve_forever()

@@ -14,6 +14,7 @@ from .config import (
     CLOSED_STAGES,
     DATA_DIR,
     DB_PATH,
+    DEMO_STAFF_PASSWORD,
     DEFAULT_SOURCES,
     PROFILE_CUSTOM_KEY,
     PROFILE_CUSTOM_LIMIT,
@@ -816,7 +817,8 @@ def audit(conn: sqlite3.Connection, actor_id, action: str, entity_type: str, ent
 def seed_demo(conn: sqlite3.Connection) -> None:
     """Create a realistic first-run dataset so every page can be evaluated.
 
-    Accounts: admin/Admin@123 (管理员), sales1/Staff@123 (业务账户) ...
+    Accounts: 管理员用 CRM_ADMIN_PASSWORD（演示库默认见 DEMO_ADMIN_PASSWORD），
+    业务账户统一用 DEMO_STAFF_PASSWORD。
     业务账户只能看到本人负责的客户；管理员可查看全部客户并管理业务账户。
 
     客户只有「直客 / 同行」两类，并按「未合作 / 已合作」两种状态分别沉淀
@@ -834,11 +836,11 @@ def seed_demo(conn: sqlite3.Connection) -> None:
 
     users = [
         (ADMIN_USERNAME, ADMIN_NAME, "admin", None, ADMIN_PASSWORD, "13800000000", "admin@example.com", "active"),
-        ("sales1", "李娜", "staff", team1, "Staff@123", "13800000003", "lina@example.com", "active"),
-        ("sales2", "王强", "staff", team1, "Staff@123", "13800000004", "wangqiang@example.com", "active"),
-        ("sales3", "陈静", "staff", team2, "Staff@123", "13800000005", "chenjing@example.com", "active"),
-        ("sales4", "赵磊", "staff", team2, "Staff@123", "13800000006", "zhaolei@example.com", "active"),
-        ("sales_old", "周敏", "staff", team1, "Staff@123", "13800000007", "zhoumin@example.com", "disabled"),
+        ("sales1", "李娜", "staff", team1, DEMO_STAFF_PASSWORD, "13800000003", "lina@example.com", "active"),
+        ("sales2", "王强", "staff", team1, DEMO_STAFF_PASSWORD, "13800000004", "wangqiang@example.com", "active"),
+        ("sales3", "陈静", "staff", team2, DEMO_STAFF_PASSWORD, "13800000005", "chenjing@example.com", "active"),
+        ("sales4", "赵磊", "staff", team2, DEMO_STAFF_PASSWORD, "13800000006", "zhaolei@example.com", "active"),
+        ("sales_old", "周敏", "staff", team1, DEMO_STAFF_PASSWORD, "13800000007", "zhoumin@example.com", "disabled"),
     ]
     user_ids = {}
     for username, name, role, team_id, pwd, phone, email, status in users:

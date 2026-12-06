@@ -6,6 +6,7 @@ ever sent to the browser; the SQLite path and session secret live here only.
 from __future__ import annotations
 
 import os
+import secrets
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -25,12 +26,23 @@ SECURE_COOKIE = os.environ.get("CRM_SECURE_COOKIE", "0").lower() in ("1", "true"
 MAX_JSON_BODY = int(os.environ.get("CRM_MAX_BODY", str(18 * 1024 * 1024)))
 APP_NAME = "国际物流CRM"
 APP_VERSION = "3.2.0"
-# First-run administrator credentials. Override in production before first boot.
+# 首次启动时创建的管理员账号。生产环境请通过 CRM_ADMIN_PASSWORD 显式指定。
+# 未指定时按 CRM_SEED_DEMO 区分：
+#   演示库（SEED_DEMO=1）用固定的演示口令，方便直接登录试用；
+#   生产库（SEED_DEMO=0）随机生成一次性口令，只在启动日志里打印一次。
+# 仓库里刻意不写任何默认口令，避免公开代码即等于公开登录密码。
 ADMIN_USERNAME = os.environ.get("CRM_ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.environ.get("CRM_ADMIN_PASSWORD", "Admin@123")
-ADMIN_NAME = os.environ.get("CRM_ADMIN_NAME", "系统管理员")
+_SEED_DEMO_ENV = os.environ.get("CRM_SEED_DEMO", "1").lower() not in ("0", "false", "no")
 # Set CRM_SEED_DEMO=0 for a clean production database (only the administrator).
-SEED_DEMO = os.environ.get("CRM_SEED_DEMO", "1").lower() not in ("0", "false", "no")
+SEED_DEMO = _SEED_DEMO_ENV
+DEMO_ADMIN_PASSWORD = "Admin@123"
+# 演示库里的业务账户共用这个口令（仅 SEED_DEMO=1 时写入数据库）。
+DEMO_STAFF_PASSWORD = os.environ.get("CRM_DEMO_STAFF_PASSWORD", "Staff@123")
+ADMIN_PASSWORD_IS_GENERATED = not os.environ.get("CRM_ADMIN_PASSWORD")
+ADMIN_PASSWORD = os.environ.get("CRM_ADMIN_PASSWORD") or (
+    DEMO_ADMIN_PASSWORD if SEED_DEMO else secrets.token_urlsafe(12)
+)
+ADMIN_NAME = os.environ.get("CRM_ADMIN_NAME", "系统管理员")
 
 # The business always works in China Standard Time.  Using a fixed offset keeps
 # date bucketing deterministic on servers configured for UTC or another zone.
