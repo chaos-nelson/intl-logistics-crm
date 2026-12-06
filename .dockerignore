@@ -1,0 +1,17 @@
+data/
+logs/
+dist/
+tests/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.db
+*.db-wal
+*.db-shm
+*.bak-*
+.git/
+.gitignore
+docs/screenshots/
+.workbuddy/
+.DS_Store

@@ -1,0 +1,27 @@
+# 运行时数据与备份：含账号密码哈希、客户资料，绝不入库
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Python 运行时产物
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 日志
+logs/
+*.log
+
+# 构建产物与部署包（由 scripts/make_deploy_bundle.sh 重新生成）
+dist/
+
+# WorkBuddy 项目内部状态
+.workbuddy/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

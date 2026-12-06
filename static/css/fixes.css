@@ -1,0 +1,102 @@
+/* Integration refinements (Lead-owned, loaded last). */
+
+/* --- Customer list filter row: .select has width:100%, which makes every
+   flex item take a full line.  Restore compact filter controls. --- */
+.cust-filter-row { gap: 8px; }
+.cust-filter-row .filter-select,
+.cust-filter-row .cust-sort-select {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 112px;
+  max-width: 210px;
+}
+.cust-filter-row .cust-search {
+  flex: 1 1 280px;
+  max-width: 430px;
+  min-width: 240px;
+}
+.cust-filter-row .cust-reset-btn { flex: 0 0 auto; }
+
+/* --- Customer table: 10 列（性质 / 合作状态 / 阶段 / 货量 / 毛利 / 负责人 /
+   下次跟进 / 操作）。列宽合计 = 1440 视口下容器宽度 1146px，否则固定「操作」列
+   会盖住左侧内容；padding 收到 8px 让金额与日期都不被截断。 --- */
+.cust-list-area .cust-table { table-layout: fixed; width: 100%; min-width: 1146px; }
+.cust-list-area .cust-table th, .cust-list-area .cust-table td { padding-left: 8px; padding-right: 8px; }
+.cust-list-area .cust-table th:nth-child(1), .cust-list-area .cust-table td:nth-child(1) { width: 108px; }
+.cust-list-area .cust-table th:nth-child(2), .cust-list-area .cust-table td:nth-child(2) { width: 198px; }
+.cust-list-area .cust-table th:nth-child(3), .cust-list-area .cust-table td:nth-child(3) { width: 76px; }
+.cust-list-area .cust-table th:nth-child(4), .cust-list-area .cust-table td:nth-child(4) { width: 116px; }
+.cust-list-area .cust-table th:nth-child(5), .cust-list-area .cust-table td:nth-child(5) { width: 104px; }
+.cust-list-area .cust-table th:nth-child(6), .cust-list-area .cust-table td:nth-child(6) { width: 80px; }
+.cust-list-area .cust-table th:nth-child(7), .cust-list-area .cust-table td:nth-child(7) { width: 84px; }
+.cust-list-area .cust-table th:nth-child(8), .cust-list-area .cust-table td:nth-child(8) { width: 104px; }
+.cust-list-area .cust-table th:nth-child(9), .cust-list-area .cust-table td:nth-child(9) { width: 136px; }
+.cust-list-area .cust-table th:nth-child(10), .cust-list-area .cust-table td:nth-child(10) { width: 140px; }
+.cust-list-area .cust-table th:nth-child(1), .cust-list-area .cust-table td:nth-child(1),
+.cust-list-area .cust-table th:nth-child(3), .cust-list-area .cust-table td:nth-child(3),
+.cust-list-area .cust-table th:nth-child(4), .cust-list-area .cust-table td:nth-child(4),
+.cust-list-area .cust-table th:nth-child(5), .cust-list-area .cust-table td:nth-child(5),
+.cust-list-area .cust-table th:nth-child(6), .cust-list-area .cust-table td:nth-child(6),
+.cust-list-area .cust-table th:nth-child(7), .cust-list-area .cust-table td:nth-child(7),
+.cust-list-area .cust-table th:nth-child(9), .cust-list-area .cust-table td:nth-child(9),
+.cust-list-area .cust-table th:nth-child(10), .cust-list-area .cust-table td:nth-child(10) { white-space: nowrap; }
+.cust-list-area .cust-table td { overflow: hidden; }
+.cust-list-area .cust-table td:nth-child(6), .cust-list-area .cust-table td:nth-child(7) { font-variant-numeric: tabular-nums; }
+.cust-list-area .cust-table .cust-code { display: inline-block; font-size: 11px; }
+.cust-list-area .cust-table .cust-row-actions { flex-wrap: nowrap; gap: 0; }
+.cust-list-area .cust-table .cust-row-actions .btn { padding: 0 4px; font-size: 11px; height: 26px; }
+.cust-list-area .cust-table .cust-company { display: block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cust-list-area .cust-table .cust-sub { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cust-list-area .cust-table .ff-cell-main,
+.cust-list-area .cust-table .ff-cell-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cust-list-area .cust-table .cust-owner-cell { gap: 5px; }
+.cust-list-area .cust-table .cust-owner-info { min-width: 0; overflow: hidden; }
+.cust-list-area .cust-table .cust-owner-info > span { display: block; max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cust-list-area .cust-table .cust-mini-tag { display: inline-block; margin-left: 2px; }
+.cust-list-area .cust-table .cust-status-cell { gap: 3px; }
+
+/* Preview table fits inside the import modal, with status and reasons visible. */
+.cust-preview-table .cust-table {
+  min-width: 0;
+  width: 100%;
+  table-layout: fixed;
+}
+.cust-preview-table .cust-table th:nth-child(1), .cust-preview-table .cust-table td:nth-child(1) { width: 46px; }
+.cust-preview-table .cust-table th:nth-child(2), .cust-preview-table .cust-table td:nth-child(2) { width: 165px; }
+.cust-preview-table .cust-table th:nth-child(3), .cust-preview-table .cust-table td:nth-child(3) { width: 58px; }
+.cust-preview-table .cust-table th:nth-child(4), .cust-preview-table .cust-table td:nth-child(4) { width: 90px; }
+.cust-preview-table .cust-table th:nth-child(5), .cust-preview-table .cust-table td:nth-child(5) { width: 112px; }
+.cust-preview-table .cust-table th:nth-child(6), .cust-preview-table .cust-table td:nth-child(6) { width: 82px; }
+.cust-preview-table .cust-table th:nth-child(7), .cust-preview-table .cust-table td:nth-child(7) { width: 64px; }
+.cust-preview-table .cust-table th:nth-child(8), .cust-preview-table .cust-table td:nth-child(8) { width: 82px; }
+.cust-preview-table .cust-table th:nth-child(9), .cust-preview-table .cust-table td:nth-child(9) { width: auto; }
+.cust-preview-table .cust-table td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cust-preview-table .cust-table .cust-row-reason { white-space: normal; word-break: break-word; font-size: 11.5px; line-height: 1.55; }
+.cust-preview-table .cust-table .cust-cell-company { white-space: normal; }
+
+/* --- Settings user table: preserve readable team/action columns. --- */
+.set-table th:nth-child(3), .set-table td:nth-child(3),
+.set-table th:nth-child(4), .set-table td:nth-child(4),
+.set-table th:nth-child(5), .set-table td:nth-child(5),
+.set-table th:nth-child(8), .set-table td:nth-child(8),
+.set-table th:last-child, .set-table td:last-child { white-space: nowrap; }
+.set-table .set-actions { flex-wrap: nowrap; }
+.set-table { min-width: 880px; }
+
+/* --- Reports table: 16 columns fit inside 1146px, no horizontal scrollbar. --- */
+.rpt-table th,
+.rpt-table td { padding: 8px 6px; }
+.rpt-table th:first-child,
+.rpt-table td:first-child { padding-left: 10px; }
+.rpt-table th:last-child,
+.rpt-table td:last-child { padding-right: 10px; }
+
+/* --- Modals: keep tall forms comfortable on short screens. --- */
+.modal-body { scrollbar-gutter: stable; }
+
+/* --- Small-screen polish --- */
+@media (max-width: 720px) {
+  .cust-filter-row .filter-select,
+  .cust-filter-row .cust-sort-select { flex: 1 1 140px; max-width: none; }
+  .cust-filter-row .cust-search { flex: 1 1 100%; max-width: none; }
+}
